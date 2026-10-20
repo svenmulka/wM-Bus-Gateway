@@ -25,13 +25,16 @@ namespace esphome
         class DisplayManager : public PollingComponent
         {
         public:
-            DisplayManager(ssd1306_base::SSD1306 *display, binary_sensor::BinarySensor *button);
+            DisplayManager(
+                ssd1306_base::SSD1306*       display, 
+                binary_sensor::BinarySensor* button
+            );
 
-            void call_setup() override;
-            void update() override;
-            float get_setup_priority() const override;
+            void     call_setup() override;
+            void     update() override;
+            float    get_setup_priority() const override;
             uint32_t get_update_interval() const override;
-            void set_display_timeout(uint32_t timeout);
+            void     set_display_timeout(uint32_t timeout);
 
 #ifdef USE_WMBUS_METER_SENSOR
         public:
@@ -39,15 +42,16 @@ namespace esphome
 #endif
 
         private:
-            Screen *current_screen = nullptr;
-            Screen *last_screen = nullptr;
-            void add_screen(Screen *screen);
+            // Singly linked circular list
+            Screen* current_screen = nullptr;
+            Screen* last_screen    = nullptr;
 
-            ssd1306_base::SSD1306 *display;
-            binary_sensor::BinarySensor *button;
+            ssd1306_base::SSD1306*          display;
+            binary_sensor::BinarySensor*    button;
             
             uint32_t display_timeout;
 
+            void add_screen(Screen* screen);
             void change_page();
             void draw_next();
         };
