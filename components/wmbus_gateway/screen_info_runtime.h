@@ -40,22 +40,24 @@ namespace esphome
                     }
                 }
 
+                // Print out the time in UTC
                 std::time_t epoch = std::time(NULL);
-                std::tm *calendar_time = std::localtime(&epoch);
+                std::tm *calendar_time = std::gmtime(&epoch);
 
                 std::string date{NO_DATA, 10 + 1}, time{NO_DATA, 8 + 1};
 
                 if (calendar_time && calendar_time->tm_year >= 125)
                 {
                     std::strftime(date.data(), date.size(), "%Y-%m-%d", calendar_time);
-                    std::strftime(time.data(), time.size(), "%H:%M:%S", calendar_time);
+                    std::strftime(time.data(), time.size(), "%H:%M:%S UTC", calendar_time);
                 }
 
                 return {
                     {"Date", date},
                     {"Time", time},
                     {"Uptime", uptime_str},
-                    {"FreeMem", std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + 'B'},
+                    {"FreeMem", std::to_string(heap_caps_get_free_size(
+                        MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)) + 'B'},
                 };
             }
         };
